@@ -11,7 +11,16 @@
   :root {
     --bg-primary: #fff5f7;
     --bg-secondary: #f8d7e2;
-    --card-bg: #ffffff;
+    --surface-glass: rgba(255, 255, 255, 0.88);
+    --surface-header: rgba(255, 255, 255, 0.94);
+    --surface-card: rgba(255, 255, 255, 0.96);
+    --surface-book: linear-gradient(145deg, #fffdf9 0%, #fff6f8 100%);
+    --book-stack-1: #f3e6ea;
+    --book-stack-2: #e6d3d9;
+    --surface-letter: linear-gradient(180deg, #fffef9 0%, #fff8f2 100%);
+    --letter-text: #2b1814;
+    --surface-poem: linear-gradient(135deg, var(--bg-primary) 0%, #ffffff 100%);
+    --btn-bg: #ffffff;
     --accent: #9e1946;
     --accent-soft: #f7c6d7;
     --text-main: #2a0e18;
@@ -19,6 +28,7 @@
     --border-color: #e5a3ba;
     --pattern-opacity: 0.09;
     --gold-trim: #d4af37;
+    --shadow-color: rgba(0, 0, 0, 0.07);
   }
 
   * {
@@ -32,7 +42,7 @@
     background: radial-gradient(circle at top left, var(--bg-primary) 0%, var(--bg-secondary) 100%);
     color: var(--text-main);
     min-height: 100vh;
-    transition: background 0.7s cubic-bezier(0.22, 1, 0.36, 1), color 0.4s ease;
+    transition: background 0.65s cubic-bezier(0.22, 1, 0.36, 1), color 0.4s ease;
     position: relative;
     overflow-x: hidden;
   }
@@ -49,6 +59,7 @@
       radial-gradient(var(--gold-trim) 1.2px, transparent 1.2px);
     background-size: 48px 48px;
     background-position: 0 0, 24px 24px;
+    transition: opacity 0.4s ease;
   }
 
   /* Floating Love Bubbles — Active on EVERY Page */
@@ -74,6 +85,13 @@
     opacity: 0;
     animation: floatUp linear infinite;
     will-change: transform, opacity;
+  }
+
+  body.dark-mode .love-bubble {
+    background: radial-gradient(circle at 30% 28%, rgba(255, 255, 255, 0.26), color-mix(in srgb, var(--accent) 32%, transparent) 62%, rgba(10, 6, 14, 0.45));
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    box-shadow: inset 0 0 14px rgba(255, 255, 255, 0.16), 0 6px 18px rgba(0, 0, 0, 0.45);
+    color: var(--accent-soft);
   }
 
   @keyframes floatUp {
@@ -105,7 +123,12 @@
     font-size: 18px;
     color: var(--accent);
     animation: burstFloat 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    text-shadow: 0 2px 6px rgba(255,255,255,0.8);
+    text-shadow: 0 2px 6px rgba(255,255,255,0.6);
+  }
+
+  body.dark-mode .click-heart {
+    color: var(--accent-soft);
+    text-shadow: 0 2px 8px rgba(0,0,0,0.8);
   }
 
   @keyframes burstFloat {
@@ -119,16 +142,70 @@
     }
   }
 
-  /* Sticky Glassmorphic Header */
-  header {
-    position: sticky;
+  /* Top Hover Trigger Zone for Auto-Hiding Navigation Panel */
+  .nav-hover-zone {
+    position: fixed;
     top: 0;
-    z-index: 50;
-    background: rgba(255, 255, 255, 0.92);
+    left: 0;
+    right: 0;
+    height: 18px;
+    z-index: 48;
+  }
+
+  /* Floating Reveal Pill when Navigation Panel is Auto-Hidden */
+  .nav-reveal-tab {
+    position: fixed;
+    top: 8px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-60px);
+    z-index: 49;
+    background: var(--surface-header);
     backdrop-filter: blur(10px);
+    color: var(--accent);
+    border: 1.5px solid var(--border-color);
+    border-radius: 999px;
+    padding: 5px 16px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.16);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  body.dark-mode .nav-reveal-tab {
+    color: var(--accent-soft);
+  }
+
+  .nav-reveal-tab.visible {
+    transform: translateX(-50%) translateY(0);
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  /* Auto-Hiding Glassmorphic Navigation Panel */
+  header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 50;
+    background: var(--surface-header);
+    backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--border-color);
     padding: 12px 16px;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+    box-shadow: 0 4px 20px var(--shadow-color);
+    transform: translateY(0);
+    transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), background 0.4s ease, border-color 0.4s ease;
+  }
+
+  header.nav-hidden {
+    transform: translateY(-105%);
   }
 
   .nav-top {
@@ -137,7 +214,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: center;
+    justify-content: space-between;
     gap: 10px;
   }
 
@@ -150,16 +227,57 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    transition: transform 0.25s ease;
+    transition: transform 0.25s ease, color 0.4s ease;
+  }
+
+  body.dark-mode .brand-title {
+    color: var(--accent-soft);
   }
 
   .brand-title:hover {
     transform: scale(1.02);
   }
 
+  .mode-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* Toggle Pill Switch */
+  .theme-toggle-btn {
+    border: 1.5px solid var(--border-color);
+    background: var(--btn-bg);
+    color: var(--text-main);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    box-shadow: 0 2px 10px var(--shadow-color);
+    transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .theme-toggle-btn:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+    box-shadow: 0 5px 14px var(--shadow-color);
+  }
+
+  .theme-toggle-btn.active-mode {
+    background: var(--accent);
+    color: #ffffff;
+    border-color: var(--accent);
+  }
+
   .btn {
     border: 1px solid var(--border-color);
-    background: #fff;
+    background: var(--btn-bg);
     color: var(--text-main);
     padding: 6px 14px;
     border-radius: 22px;
@@ -170,14 +288,15 @@
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+    box-shadow: 0 2px 6px var(--shadow-color);
   }
 
   .btn:hover {
     background: var(--accent-soft);
+    color: #1f0a12;
     border-color: var(--accent);
     transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    box-shadow: 0 4px 12px var(--shadow-color);
   }
 
   .btn:active {
@@ -185,14 +304,14 @@
   }
 
   .btn-primary {
-    background: linear-gradient(135deg, var(--accent) 0%, color-mix(in srgb, var(--accent) 80%, #000) 100%);
+    background: linear-gradient(135deg, var(--accent) 0%, color-mix(in srgb, var(--accent) 78%, #000) 100%);
     color: #fff;
     border-color: var(--accent);
     font-weight: 600;
   }
 
   .btn-primary:hover {
-    filter: brightness(1.1);
+    filter: brightness(1.12);
     color: #fff;
   }
 
@@ -209,7 +328,7 @@
     padding: 5px 12px;
     border-radius: 18px;
     border: 1px solid var(--border-color);
-    background: #fff;
+    background: var(--btn-bg);
     color: var(--text-main);
     font-size: 0.82rem;
     cursor: pointer;
@@ -219,6 +338,7 @@
 
   .nav-pill:hover {
     background: var(--accent-soft);
+    color: #1f0a12;
     transform: translateY(-1px);
   }
 
@@ -227,7 +347,7 @@
     color: #fff;
     border-color: var(--accent);
     font-weight: 700;
-    box-shadow: 0 3px 10px rgba(0,0,0,0.14);
+    box-shadow: 0 3px 10px var(--shadow-color);
   }
 
   /* Main Container */
@@ -236,7 +356,8 @@
     z-index: 5;
     max-width: 1200px;
     margin: 0 auto;
-    padding: 28px 18px 96px;
+    padding: 108px 18px 96px;
+    transition: max-width 0.45s cubic-bezier(0.22, 1, 0.36, 1), padding 0.4s ease;
   }
 
   .page-section {
@@ -264,13 +385,14 @@
     text-align: center;
     margin-bottom: 34px;
     padding: 28px 20px;
-    background: rgba(255, 255, 255, 0.86);
-    backdrop-filter: blur(8px);
+    background: var(--surface-glass);
+    backdrop-filter: blur(10px);
     border: 1.5px solid var(--border-color);
     border-radius: 24px;
-    box-shadow: 0 12px 34px rgba(0, 0, 0, 0.05);
+    box-shadow: 0 12px 34px var(--shadow-color);
     position: relative;
     overflow: hidden;
+    transition: background 0.4s ease, border-color 0.4s ease;
   }
 
   .hero::before, .hero::after {
@@ -278,7 +400,7 @@
     position: absolute;
     font-size: 1.6rem;
     color: var(--accent);
-    opacity: 0.35;
+    opacity: 0.4;
   }
   .hero::before { top: 12px; left: 18px; }
   .hero::after { bottom: 12px; right: 18px; }
@@ -288,9 +410,9 @@
     padding: 5px 16px;
     border-radius: 22px;
     background: var(--accent-soft);
-    color: var(--accent);
+    color: #260a14;
     font-size: 0.88rem;
-    font-weight: 600;
+    font-weight: 700;
     margin-bottom: 10px;
     border: 1px solid var(--border-color);
   }
@@ -300,7 +422,11 @@
     color: var(--accent);
     margin-bottom: 10px;
     line-height: 1.25;
-    text-shadow: 0 2px 10px rgba(158, 25, 70, 0.08);
+    text-shadow: 0 2px 10px rgba(158, 25, 70, 0.12);
+  }
+
+  body.dark-mode .hero h1 {
+    color: var(--accent-soft);
   }
 
   .hero p {
@@ -329,18 +455,18 @@
   .album-book-card {
     position: relative;
     border-radius: 6px 16px 16px 6px;
-    background: linear-gradient(145deg, #fffdf9 0%, #fff6f8 100%);
+    background: var(--surface-book);
     border: 1px solid var(--border-color);
     border-left: 10px solid var(--accent);
     box-shadow:
-      0 10px 24px rgba(0, 0, 0, 0.08),
-      inset 3px 0 8px rgba(0, 0, 0, 0.06),
-      4px 4px 0 #f3e6ea,
-      7px 7px 0 #e6d3d9;
+      0 10px 24px var(--shadow-color),
+      inset 3px 0 8px rgba(0, 0, 0, 0.08),
+      4px 4px 0 var(--book-stack-1),
+      7px 7px 0 var(--book-stack-2);
     padding: 14px 14px 16px 16px;
     transform-style: preserve-3d;
     transform-origin: left center;
-    transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.45s ease;
+    transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.45s ease, background 0.4s ease;
     display: flex;
     flex-direction: column;
     cursor: pointer;
@@ -349,10 +475,10 @@
   .album-book-card:hover {
     transform: translateY(-6px) rotateY(-8deg);
     box-shadow:
-      12px 16px 32px rgba(0, 0, 0, 0.14),
-      inset 4px 0 10px rgba(0, 0, 0, 0.08),
-      5px 5px 0 #f3e6ea,
-      9px 9px 0 #e6d3d9;
+      12px 16px 32px rgba(0, 0, 0, 0.2),
+      inset 4px 0 10px rgba(0, 0, 0, 0.1),
+      5px 5px 0 var(--book-stack-1),
+      9px 9px 0 var(--book-stack-2);
   }
 
   .album-book-card.flipping-open {
@@ -367,7 +493,7 @@
     }
     45% {
       transform: perspective(1400px) rotateY(-78deg) scale(1.06);
-      box-shadow: 24px 20px 44px rgba(0,0,0,0.25);
+      box-shadow: 24px 20px 44px rgba(0,0,0,0.28);
     }
     100% {
       transform: perspective(1400px) rotateY(-165deg) scale(1.12);
@@ -377,7 +503,7 @@
 
   .photo-box {
     width: 100%;
-    height: 215px;
+    height: 225px;
     border-radius: 10px;
     background: var(--bg-secondary);
     border: 1.5px solid var(--border-color);
@@ -392,6 +518,7 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
+    object-position: center 20%;
     display: block;
     transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
   }
@@ -404,15 +531,19 @@
     position: absolute;
     top: 10px;
     right: 10px;
-    background: rgba(255, 255, 255, 0.92);
+    background: var(--surface-header);
     color: var(--accent);
     border: 1px solid var(--gold-trim);
     padding: 3px 10px;
     border-radius: 12px;
     font-size: 0.74rem;
     font-weight: 700;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.18);
     pointer-events: none;
+  }
+
+  body.dark-mode .album-cover-ribbon {
+    color: var(--accent-soft);
   }
 
   .card-meta {
@@ -427,6 +558,20 @@
     font-weight: 700;
     font-size: 1.08rem;
     color: var(--accent);
+  }
+
+  body.dark-mode .year-tag {
+    color: var(--accent-soft);
+  }
+
+  .year-count-tag {
+    font-size: 0.78rem;
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  body.dark-mode .year-count-tag {
+    color: var(--accent-soft);
   }
 
   .milestone-sub {
@@ -450,14 +595,15 @@
 
   /* Bengali Open Letter Section */
   .letter-card {
-    background: linear-gradient(180deg, #fffef9 0%, #fff8f2 100%);
+    background: var(--surface-letter);
     border: 2px solid var(--border-color);
     border-radius: 22px;
     padding: 34px clamp(20px, 4.5vw, 48px);
-    box-shadow: 0 14px 38px rgba(0, 0, 0, 0.07);
+    box-shadow: 0 14px 38px var(--shadow-color);
     max-width: 900px;
     margin: 0 auto;
     position: relative;
+    transition: background 0.4s ease, border-color 0.4s ease;
   }
 
   .letter-header {
@@ -475,23 +621,27 @@
     font-size: 1.5rem;
   }
 
+  body.dark-mode .letter-header h2 {
+    color: var(--accent-soft);
+  }
+
   .letter-body {
     font-family: 'Atma', 'Galada', 'Noto Serif Bengali', cursive, serif;
     font-size: 1.2rem;
     line-height: 2;
     white-space: pre-wrap;
-    color: #2b1814;
+    color: var(--letter-text);
   }
 
   /* COLORFUL CONTRASTING YEAR CHAPTER HEADING BANNER */
   .year-header-banner {
-    background: linear-gradient(135deg, var(--accent) 0%, color-mix(in srgb, var(--accent) 72%, var(--text-main)) 55%, color-mix(in srgb, var(--accent) 85%, #000000) 100%);
+    background: linear-gradient(135deg, var(--accent) 0%, color-mix(in srgb, var(--accent) 72%, #1a0b12) 55%, color-mix(in srgb, var(--accent) 85%, #000000) 100%);
     border: 2px solid var(--gold-trim);
     border-radius: 24px;
     padding: 30px 22px;
     text-align: center;
     margin-bottom: 32px;
-    box-shadow: 0 14px 34px color-mix(in srgb, var(--accent) 28%, transparent);
+    box-shadow: 0 14px 34px color-mix(in srgb, var(--accent) 32%, transparent);
     position: relative;
     overflow: hidden;
     color: #ffffff;
@@ -513,7 +663,12 @@
     color: var(--accent);
     border: 1.5px solid var(--gold-trim);
     font-weight: 700;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+  }
+
+  body.dark-mode .year-header-banner .hero-badge {
+    background: rgba(18, 12, 22, 0.9);
+    color: var(--accent-soft);
   }
 
   .year-header-banner .heading-title-main {
@@ -521,7 +676,7 @@
     color: #ffffff;
     font-weight: 700;
     line-height: 1.3;
-    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
     margin-bottom: 4px;
   }
 
@@ -533,40 +688,42 @@
     line-height: 1.25;
     margin-bottom: 10px;
     letter-spacing: 1px;
-    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.28);
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
   }
 
   .year-header-banner .theme-subtitle {
     font-size: 1.06rem;
-    color: rgba(255, 255, 255, 0.92);
+    color: rgba(255, 255, 255, 0.93);
     max-width: 720px;
     margin: 0 auto;
     line-height: 1.6;
   }
 
+  /* DESKTOP MODE (DEFAULT) — Multi-Column Grid with Smart Face-Preserving Framing */
   .memories-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
     gap: 26px;
     margin-bottom: 34px;
+    transition: all 0.4s ease;
   }
 
   .memory-card {
-    background: rgba(255, 255, 255, 0.95);
+    background: var(--surface-card);
     border: 1.5px solid var(--border-color);
     border-radius: 18px;
     padding: 16px;
-    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.06);
+    box-shadow: 0 10px 26px var(--shadow-color);
     display: flex;
     flex-direction: column;
     gap: 14px;
-    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, background 0.4s ease;
     animation: cardStaggerIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) backwards;
   }
 
   .memory-card:hover {
     transform: translateY(-6px);
-    box-shadow: 0 16px 34px rgba(0, 0, 0, 0.11);
+    box-shadow: 0 16px 34px rgba(0, 0, 0, 0.18);
   }
 
   @keyframes cardStaggerIn {
@@ -576,7 +733,7 @@
 
   .memory-photo {
     width: 100%;
-    height: 290px;
+    height: 310px;
     border-radius: 12px;
     background: var(--bg-secondary);
     border: 1px solid var(--border-color);
@@ -592,6 +749,7 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
+    object-position: center 20%;
     transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
@@ -599,13 +757,88 @@
     transform: scale(1.04);
   }
 
+  /* MOBILE VIEWPORT MODE — Vertical Phone-Framed Feed with Full Uncropped Image Aspect Ratio */
+  body.mobile-view main {
+    max-width: 460px;
+    padding: 124px 14px 96px;
+  }
+
+  body.mobile-view .hero {
+    padding: 20px 14px;
+    border-radius: 20px;
+  }
+
+  body.mobile-view .hero h1 {
+    font-size: 1.65rem;
+  }
+
+  body.mobile-view .collage-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  body.mobile-view .photo-box {
+    height: auto;
+    aspect-ratio: 4 / 3;
+  }
+
+  body.mobile-view .photo-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 20%;
+  }
+
+  body.mobile-view .year-header-banner {
+    padding: 22px 14px;
+    border-radius: 20px;
+  }
+
+  body.mobile-view .memories-grid {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+
+  body.mobile-view .memory-card {
+    padding: 12px;
+    border-radius: 16px;
+  }
+
+  body.mobile-view .memory-photo {
+    height: auto;
+    max-height: 75vh;
+    background: color-mix(in srgb, var(--bg-secondary) 65%, #000000 10%);
+  }
+
+  body.mobile-view .memory-photo img {
+    width: 100%;
+    height: auto;
+    max-height: 75vh;
+    object-fit: contain;
+  }
+
+  body.mobile-view .poem-text {
+    font-size: 1.12rem;
+    line-height: 1.75;
+  }
+
+  body.mobile-view .letter-card {
+    padding: 22px 16px;
+  }
+
+  body.mobile-view .letter-body {
+    font-size: 1.08rem;
+    line-height: 1.85;
+  }
+
   /* Soothing Handwritten Bengali Font for Quotes */
   .poem-box {
-    background: linear-gradient(135deg, var(--bg-primary) 0%, #ffffff 100%);
+    background: var(--surface-poem);
     border-left: 4px solid var(--accent);
     padding: 15px 18px;
     border-radius: 0 14px 14px 0;
-    box-shadow: inset 0 0 12px rgba(0,0,0,0.02);
+    box-shadow: inset 0 0 12px rgba(0,0,0,0.03);
+    transition: background 0.4s ease;
   }
 
   .poem-text {
@@ -626,6 +859,10 @@
     text-align: right;
   }
 
+  body.dark-mode .poet-name {
+    color: var(--accent-soft);
+  }
+
   .year-footer-nav {
     display: flex;
     justify-content: space-between;
@@ -641,12 +878,12 @@
     bottom: 18px;
     right: 18px;
     z-index: 80;
-    background: rgba(255, 255, 255, 0.96);
-    backdrop-filter: blur(8px);
+    background: var(--surface-header);
+    backdrop-filter: blur(10px);
     border: 1.5px solid var(--accent);
     border-radius: 30px;
     padding: 8px 16px;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
     display: flex;
     align-items: center;
     gap: 10px;
@@ -674,8 +911,8 @@
     display: none;
     position: fixed;
     inset: 0;
-    background: rgba(20, 8, 14, 0.85);
-    backdrop-filter: blur(5px);
+    background: rgba(12, 6, 12, 0.88);
+    backdrop-filter: blur(6px);
     z-index: 120;
     align-items: center;
     justify-content: center;
@@ -693,7 +930,8 @@
   }
 
   .modal-content {
-    background: #fff;
+    background: var(--surface-card);
+    color: var(--text-main);
     border-radius: 18px;
     max-width: 820px;
     width: 100%;
@@ -708,9 +946,19 @@
   .modal-content img {
     max-width: 100%;
     max-height: 66vh;
+    object-fit: contain;
     border-radius: 12px;
     margin-bottom: 14px;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+  }
+
+  @media (max-width: 640px) {
+    .nav-top {
+      justify-content: center;
+    }
+    main {
+      padding-top: 142px;
+    }
   }
 </style>
 </head>
@@ -719,10 +967,24 @@
 <div class="motif-overlay"></div>
 <div id="bubble-container"></div>
 
-<header>
+<!-- Top Edge Hover Zone & Floating Reveal Pill -->
+<div class="nav-hover-zone" id="nav-hover-zone"></div>
+<button class="nav-reveal-tab" id="nav-reveal-tab" onclick="showNavPanel()" title="মেনু প্যানেল দেখুন">
+  ☰ মেনু ও বছরসমূহ (Show Panel)
+</button>
+
+<header id="main-nav-panel">
   <div class="nav-top">
     <div class="brand-title" onclick="navigateTo('home')">
       ❤️ Twelve months of a married year
+    </div>
+    <div class="mode-controls">
+      <button class="theme-toggle-btn" id="viewport-mode-btn" onclick="toggleViewportMode()" title="Desktop / Mobile ছবির প্রদর্শন মোড পরিবর্তন করুন">
+        📱 Mobile Mode
+      </button>
+      <button class="theme-toggle-btn" id="color-mode-btn" onclick="toggleColorMode()" title="Light / Dark Theme পরিবর্তন করুন">
+        🌙 Dark Mode
+      </button>
     </div>
   </div>
   <nav class="year-nav" id="year-nav"></nav>
@@ -796,21 +1058,173 @@ window.__SAVED_STATE__ = {"homeTheme": {"bg1": "#fff5f7", "bg2": "#f8d7e2", "acc
 const appState = window.__SAVED_STATE__;
 let currentRoute = "home";
 let isFlippingAlbum = false;
+let colorMode = "light"; // "light" or "dark"
+let viewportMode = window.innerWidth <= 640 ? "mobile" : "desktop";
+
+try {
+  const savedColor = localStorage.getItem("married_album_color_mode");
+  if (savedColor === "dark" || savedColor === "light") {
+    colorMode = savedColor;
+  }
+  const savedViewport = localStorage.getItem("married_album_viewport_mode");
+  if (savedViewport === "mobile" || savedViewport === "desktop") {
+    viewportMode = savedViewport;
+  }
+} catch (e) {}
 
 function toBengaliDigits(str) {
   const bnDigits = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
   return String(str).replace(/[0-9]/g, d => bnDigits[Number(d)]);
 }
 
+/* AUTO-HIDE NAVIGATION PANEL LOGIC */
+const navPanel = document.getElementById("main-nav-panel");
+const revealTab = document.getElementById("nav-reveal-tab");
+const hoverZone = document.getElementById("nav-hover-zone");
+let autoHideTimer = null;
+let isHoveringNav = false;
+let lastScrollY = window.scrollY;
+
+function showNavPanel(autoDismiss = true) {
+  navPanel.classList.remove("nav-hidden");
+  revealTab.classList.remove("visible");
+  if (autoDismiss) {
+    scheduleAutoHide(3200);
+  }
+}
+
+function hideNavPanel() {
+  if (isHoveringNav) return;
+  navPanel.classList.add("nav-hidden");
+  revealTab.classList.add("visible");
+}
+
+function scheduleAutoHide(delayMs = 2600) {
+  clearTimeout(autoHideTimer);
+  autoHideTimer = setTimeout(() => {
+    if (!isHoveringNav) {
+      hideNavPanel();
+    }
+  }, delayMs);
+}
+
+navPanel.addEventListener("mouseenter", () => {
+  isHoveringNav = true;
+  clearTimeout(autoHideTimer);
+  showNavPanel(false);
+});
+
+navPanel.addEventListener("mouseleave", () => {
+  isHoveringNav = false;
+  scheduleAutoHide(1800);
+});
+
+hoverZone.addEventListener("mouseenter", () => {
+  showNavPanel(true);
+});
+
+window.addEventListener("scroll", () => {
+  const currentY = window.scrollY;
+  if (currentY > lastScrollY + 12 && currentY > 60) {
+    hideNavPanel();
+  } else if (currentY < lastScrollY - 25) {
+    showNavPanel(true);
+  }
+  lastScrollY = currentY;
+}, { passive: true });
+
+function applyViewportMode() {
+  const isMobile = viewportMode === "mobile";
+  document.body.classList.toggle("mobile-view", isMobile);
+  const btn = document.getElementById("viewport-mode-btn");
+  if (!btn) return;
+  if (isMobile) {
+    btn.innerHTML = "🖥️ Desktop Mode";
+    btn.classList.add("active-mode");
+  } else {
+    btn.innerHTML = "📱 Mobile Mode";
+    btn.classList.remove("active-mode");
+  }
+}
+
+function toggleViewportMode() {
+  viewportMode = viewportMode === "desktop" ? "mobile" : "desktop";
+  try {
+    localStorage.setItem("married_album_viewport_mode", viewportMode);
+  } catch (e) {}
+  applyViewportMode();
+}
+
+function updateColorModeButton() {
+  const btn = document.getElementById("color-mode-btn");
+  if (!btn) return;
+  if (colorMode === "dark") {
+    btn.innerHTML = "☀️ Light Mode";
+  } else {
+    btn.innerHTML = "🌙 Dark Mode";
+  }
+}
+
+function toggleColorMode() {
+  colorMode = colorMode === "light" ? "dark" : "light";
+  try {
+    localStorage.setItem("married_album_color_mode", colorMode);
+  } catch (e) {}
+  updateColorModeButton();
+  if (currentRoute === "home") {
+    applyTheme(appState.homeTheme);
+  } else {
+    const y = appState.years.find(item => item.id === currentRoute);
+    applyTheme(y ? y.theme : appState.homeTheme);
+  }
+}
+
 function applyTheme(theme) {
   const root = document.documentElement;
-  root.style.setProperty("--bg-primary", theme.bg1);
-  root.style.setProperty("--bg-secondary", theme.bg2);
-  root.style.setProperty("--accent", theme.accent);
-  root.style.setProperty("--accent-soft", theme.soft);
-  root.style.setProperty("--text-main", theme.text);
-  root.style.setProperty("--text-muted", theme.muted);
-  root.style.setProperty("--border-color", theme.border);
+  const isDark = colorMode === "dark";
+  document.body.classList.toggle("dark-mode", isDark);
+
+  if (!isDark) {
+    root.style.setProperty("--bg-primary", theme.bg1);
+    root.style.setProperty("--bg-secondary", theme.bg2);
+    root.style.setProperty("--surface-glass", "rgba(255, 255, 255, 0.88)");
+    root.style.setProperty("--surface-header", "rgba(255, 255, 255, 0.94)");
+    root.style.setProperty("--surface-card", "rgba(255, 255, 255, 0.96)");
+    root.style.setProperty("--surface-book", "linear-gradient(145deg, #fffdf9 0%, #fff6f8 100%)");
+    root.style.setProperty("--book-stack-1", "#f3e6ea");
+    root.style.setProperty("--book-stack-2", "#e6d3d9");
+    root.style.setProperty("--surface-letter", "linear-gradient(180deg, #fffef9 0%, #fff8f2 100%)");
+    root.style.setProperty("--letter-text", "#2b1814");
+    root.style.setProperty("--surface-poem", `linear-gradient(135deg, ${theme.bg1} 0%, #ffffff 100%)`);
+    root.style.setProperty("--btn-bg", "#ffffff");
+    root.style.setProperty("--accent", theme.accent);
+    root.style.setProperty("--accent-soft", theme.soft);
+    root.style.setProperty("--text-main", theme.text);
+    root.style.setProperty("--text-muted", theme.muted);
+    root.style.setProperty("--border-color", theme.border);
+    root.style.setProperty("--pattern-opacity", "0.09");
+    root.style.setProperty("--shadow-color", "rgba(0, 0, 0, 0.07)");
+  } else {
+    root.style.setProperty("--bg-primary", `color-mix(in srgb, ${theme.accent} 16%, #0f0a12)`);
+    root.style.setProperty("--bg-secondary", `color-mix(in srgb, ${theme.accent} 26%, #09060b)`);
+    root.style.setProperty("--surface-glass", `color-mix(in srgb, ${theme.accent} 12%, rgba(22, 16, 26, 0.90))`);
+    root.style.setProperty("--surface-header", `color-mix(in srgb, ${theme.accent} 14%, rgba(18, 13, 22, 0.95))`);
+    root.style.setProperty("--surface-card", `color-mix(in srgb, ${theme.accent} 10%, rgba(26, 19, 31, 0.96))`);
+    root.style.setProperty("--surface-book", `linear-gradient(145deg, color-mix(in srgb, ${theme.accent} 14%, #1c1522) 0%, color-mix(in srgb, ${theme.accent} 8%, #130e17) 100%)`);
+    root.style.setProperty("--book-stack-1", `color-mix(in srgb, ${theme.accent} 20%, #261d2e)`);
+    root.style.setProperty("--book-stack-2", `color-mix(in srgb, ${theme.accent} 14%, #1a1320)`);
+    root.style.setProperty("--surface-letter", `linear-gradient(180deg, color-mix(in srgb, ${theme.accent} 12%, #1d1623) 0%, color-mix(in srgb, ${theme.accent} 8%, #15101a) 100%)`);
+    root.style.setProperty("--letter-text", "#f5e9ec");
+    root.style.setProperty("--surface-poem", `linear-gradient(135deg, color-mix(in srgb, ${theme.accent} 20%, #1a1320) 0%, color-mix(in srgb, ${theme.accent} 10%, #140f18) 100%)`);
+    root.style.setProperty("--btn-bg", `color-mix(in srgb, ${theme.accent} 16%, #221928)`);
+    root.style.setProperty("--accent", theme.accent);
+    root.style.setProperty("--accent-soft", theme.soft);
+    root.style.setProperty("--text-main", "#f7edf0");
+    root.style.setProperty("--text-muted", "#d3bcc3");
+    root.style.setProperty("--border-color", `color-mix(in srgb, ${theme.accent} 52%, #3a2a38)`);
+    root.style.setProperty("--pattern-opacity", "0.14");
+    root.style.setProperty("--shadow-color", "rgba(0, 0, 0, 0.45)");
+  }
 }
 
 function renderNav() {
@@ -857,7 +1271,7 @@ function renderHome() {
         </div>
         <div class="card-meta">
           <div class="year-tag">${bnYear}</div>
-          <span style="font-size:0.78rem; color:var(--accent); font-weight:600;">বছর ${toBengaliDigits(idx + 1)}</span>
+          <span class="year-count-tag">বছর ${toBengaliDigits(idx + 1)}</span>
         </div>
         <div class="milestone-sub">${y.milestone}</div>
         <div class="card-actions">
@@ -924,6 +1338,8 @@ function navigateTo(route) {
     renderYearPage(route);
   }
   window.scrollTo({ top: 0, behavior: "smooth" });
+  isHoveringNav = false;
+  scheduleAutoHide(1400);
 }
 
 function goRelativeYear(delta) {
@@ -1108,6 +1524,7 @@ function toggleMusic() {
 }
 
 window.addEventListener("load", () => {
+  scheduleAutoHide(2800);
   try {
     startMusic();
   } catch (e) {}
@@ -1126,6 +1543,8 @@ window.addEventListener("load", () => {
   document.addEventListener("keydown", unlockAudio, { once: true });
 });
 
+applyViewportMode();
+updateColorModeButton();
 initBubbles();
 renderNav();
 renderHome();
